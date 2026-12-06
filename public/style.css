@@ -418,6 +418,24 @@ details[open] > summary::before { content: "▾ "; }
 .provider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .provider-grid label { font-size: 10px; }
 .provider-grid input, .provider-grid textarea { padding: 7px 8px; font-size: 11px; }
+.p-models-select {
+  height: 118px;
+  padding: 4px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.p-models-select option {
+  padding: 4px 6px;
+  border-radius: 5px;
+}
+.p-models-select option:checked {
+  background: linear-gradient(90deg, rgba(94,234,212,.28), rgba(129,140,248,.28));
+  color: #ecfeff;
+}
+.p-default-select { font-size: 11px; padding: 8px 9px; }
+.model-add-row { display: flex; gap: 6px; margin-top: 5px; }
+.model-add-row input { flex: 1; padding: 7px 8px; font-size: 11px; }
+.model-add-row .p-model-add { flex: 0 0 auto; }
 .provider-advanced { margin-top: 8px; }
 .provider-advanced summary { font-size: 10.5px; color: var(--faint); cursor: pointer; }
 .provider-actions { display: flex; align-items: center; gap: 8px; margin-top: 9px; }

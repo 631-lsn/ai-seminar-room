@@ -68,7 +68,7 @@ node server.mjs
 
 > 这些服务都提供 OpenAI 兼容接口，所以不需要改代码；填 API Key、选模型即可。如果某家接口路径或模型名变了，直接在设置里改 Base URL/模型名。
 
-**模型名怎么改？** 在「设置 → 模型服务 → 模型（逗号分隔）」里直接改字符串，或者点卡片上的 **「拉取模型」** 按钮，应用会调用该服务的 `GET /v1/models`（带你的 Key）把实时 model ID 列表拉回来，自动填入模型框。这样不用猜名字。
+**模型名怎么改？** 在「设置 → 模型服务 → 模型列表」里**多选**（⌘/Ctrl + 点击），默认模型用旁边的**下拉框**选择；也可以点卡片上的 **「拉取模型」**，应用会调用该服务的 `GET /v1/models`（带你的 Key）把实时 model ID 列表拉回来，自动填入可滚动的多选列表。列表里没有的模型可以用「手动添加模型」补一个 ID。
 
 > Kimi 的 model ID 换代很快（旧的 `moonshot-v1-8k/32k` 可能已下线；Kimi App 的「v3.1」也不等于 API model ID）。以「拉取模型」或 [platform.moonshot.cn](https://platform.moonshot.cn) 控制台显示为准。Kimi 国内版 `.cn` 与国际版 `.ai` 的 Key 是区域锁定的，Base URL 要和 Key 匹配。
 
@@ -107,7 +107,7 @@ CLI 在 `~/.ai-seminar/workdir` 这个中性目录运行，不会加载 Vault �
 - **Codex**：模型跟随 `~/.codex/config.toml`；应用传 `--model` 可覆盖。填 `default` 表示继承。可用模型名以你的 Codex 订阅/配置为准（如 `gpt-5-codex`）。
 - **Gemini CLI**：使用 `-m {model}`；安装后按 Gemini CLI 支持的模型名填写。
 
-模型的候选列表可以在「设置 → 模型服务 → 模型（逗号分隔）」里维护；嘉宾卡片的模型输入框会把这些候选显示为 placeholder。
+模型的候选列表可以在「设置 → 模型服务 → 模型列表」里维护（可多选）；默认模型用下拉框选。嘉宾卡片的模型输入框会把这些候选显示为 placeholder。
 
 > 自定义 CLI 想使用模型选择，请在命令参数里加 `--model {model}`（或该 CLI 对应的 flag）；没有 `{model}` 占位符时，模型字段不会生效。填 `default` 或留空时会自动省略该参数。
 

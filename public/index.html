@@ -210,8 +210,16 @@
       <div class="provider-grid">
         <label class="p-base-wrap">Base URL<input class="p-base" placeholder="https://…" /></label>
         <label class="p-key-wrap">API Key<input class="p-key" type="password" autocomplete="off" placeholder="留空保持不变" /></label>
-        <label>模型（逗号分隔）<input class="p-models" placeholder="model-a, model-b" /></label>
-        <label>默认模型<input class="p-default" placeholder="model-a" /></label>
+        <label class="full">模型列表（可多选；⌘/Ctrl + 点击）
+          <select class="p-models-select" multiple size="6"></select>
+        </label>
+        <label>默认模型（下拉选择）<select class="p-default-select"></select></label>
+        <label class="full">手动添加模型
+          <div class="model-add-row">
+            <input class="p-model-input" placeholder="输入模型 ID，例如 kimi-k2.6" />
+            <button class="ghost tiny p-model-add" type="button">添加</button>
+          </div>
+        </label>
       </div>
       <details class="provider-advanced">
         <summary>高级 / CLI 命令</summary>
