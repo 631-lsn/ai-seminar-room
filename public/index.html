@@ -72,13 +72,30 @@
             <span class="range-val" id="roundsVal">3</span>
           </div>
           <div class="range-row">
-            <label>温度</label>
+            <label>温度<button class="info-btn" type="button" data-help="tempHelp" title="点击查看说明">?</button></label>
             <input id="temperature" type="range" min="0" max="1.5" step="0.1" value="0.7" />
             <span class="range-val" id="tempVal">0.7</span>
           </div>
+          <div class="param-help hidden" id="tempHelp">
+            <p><strong>温度 = 说话有多"放飞"。</strong>0 最稳、每次选最可能的词；越高越随机、越发散。只影响风格，<strong>不影响长度</strong>。</p>
+            <ul>
+              <li><strong>0~0.3</strong>：数学、代码、事实核查，稳定可复现</li>
+              <li><strong>0.5~0.8</strong>：通用讨论（推荐 0.7）</li>
+              <li><strong>0.9~1.1</strong>：头脑风暴，嘉宾观点更发散</li>
+              <li><strong>≥1.2</strong>：容易跑题、胡编，不建议</li>
+            </ul>
+          </div>
           <div class="field-row">
-            <label>单条上限 tokens</label>
+            <label>单条上限 tokens<button class="info-btn" type="button" data-help="tokenHelp" title="点击查看说明">?</button></label>
             <input id="maxTokens" type="number" min="100" max="4000" step="50" value="900" />
+          </div>
+          <div class="param-help hidden" id="tokenHelp">
+            <p><strong>单条上限 = 一次发言最多写多长。</strong>中文约 1 字 ≈ 1~2 token（900 ≈ 500~700 字）。它是"闸门"不是预扣费：按实际用量计费，<strong>设高不额外花钱，设低会说到一半被截断</strong>。</p>
+            <ul>
+              <li>普通模型（deepseek-flash 等）：<strong>900~1200</strong></li>
+              <li>推理模型（hy4、GLM-5.4、Kimi K3.1 Pro 等先思考再答的）：<strong>1500~2000</strong>，思考过程也占 token</li>
+              <li>主持人总结也受此限制，建议 ≥1500；回答"戛然而止"就调高</li>
+            </ul>
           </div>
         </section>
 

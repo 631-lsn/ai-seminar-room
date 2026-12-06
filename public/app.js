@@ -1032,6 +1032,16 @@ function bindUI() {
   $('#folderSelect').addEventListener('change', (e) => { state.lastFolder = e.target.value; });
   $('#rounds').addEventListener('input', updateRangeLabels);
   $('#temperature').addEventListener('input', updateRangeLabels);
+  $$('.info-btn[data-help]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const help = document.getElementById(btn.dataset.help);
+      if (!help) return;
+      const willOpen = help.classList.contains('hidden');
+      $$('.param-help').forEach((el) => el.classList.add('hidden'));
+      help.classList.toggle('hidden', !willOpen);
+    });
+  });
   $('#topic').addEventListener('input', (e) => localStorage.setItem('ai-seminar-topic', e.target.value));
   $('#context').addEventListener('input', (e) => localStorage.setItem('ai-seminar-context', e.target.value));
   $$('.toolbar-actions [data-add-provider]').forEach((btn) => {

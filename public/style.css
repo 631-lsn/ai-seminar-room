@@ -250,8 +250,25 @@ details[open] > summary::before { content: "▾ "; }
 .moderator-grid label { font-size: 10.5px; }
 .moderator-grid input, .moderator-grid select, .moderator-grid textarea { padding: 7px 8px; font-size: 11.5px; }
 
-.range-row { display: grid; grid-template-columns: 42px 1fr 34px; align-items: center; gap: 8px; margin: 8px 0; }
-.range-row label { font-size: 11px; }
+.range-row { display: grid; grid-template-columns: 64px 1fr 34px; align-items: center; gap: 8px; margin: 8px 0; }
+.range-row label { font-size: 11px; white-space: nowrap; }
+.info-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 15px; height: 15px; margin-left: 3px; padding: 0;
+  border-radius: 50%; border: 1px solid var(--line-strong);
+  background: transparent; color: var(--muted);
+  font-size: 10px; line-height: 1; cursor: pointer; vertical-align: -2px;
+}
+.info-btn:hover { color: #dbeafe; border-color: #dbeafe; }
+.param-help {
+  font-size: 11px; line-height: 1.65; color: var(--muted);
+  background: rgba(8,13,27,.55); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 10px; margin: 2px 0 6px;
+}
+.param-help p { margin: 0 0 4px; }
+.param-help ul { margin: 4px 0 0; padding-left: 16px; }
+.param-help li { margin: 2px 0; }
+.param-help strong { color: #dbeafe; }
 .range-row input[type="range"] { width: 100%; accent-color: var(--accent); padding: 0; background: transparent; border: none; box-shadow: none; }
 .range-val { font-size: 11px; color: var(--accent); text-align: right; font-variant-numeric: tabular-nums; }
 .field-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
