@@ -68,6 +68,8 @@ node server.mjs
 | 智谱 GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-4-plus` |
 
 > 📌 **TokenHub 说明**：腾讯云的模型聚合网关，一个 Key 可调混元 Hy4、DeepSeek、GLM、Kimi、MiniMax 等几十个模型。分为**广州站**（`https://tokenhub.tencentmaas.com/v1`）和**国际站**（`https://tokenhub-intl.tencentmaas.com/v1`），**两站的 API Key 不互通**，报 `401 invalid_api_key` 时先核对 Key 与站点是否匹配；Key 只能配 TokenHub 地址，不能配普通混元地址 `api.hunyuan.cloud.tencent.com`。
+>
+> 其中 `hy4`、`hy4-flash`、`glm-5.4`、`kimi-k3.1-pro` 等是**推理模型**（先思考再回答），思考过程也占 token：单条上限太小会「只思考不回答」（界面提示「思考过程用尽了单条 token 上限」），建议把**单条 token 上限**调到 1500+；「测试」按钮已按 600 tokens 兼容推理模型。
 
 > 这些服务都提供 OpenAI 兼容接口，所以不需要改代码；填 API Key、选模型即可。如果某家接口路径或模型名变了，直接在设置里改 Base URL/模型名。
 
