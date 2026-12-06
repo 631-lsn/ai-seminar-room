@@ -317,8 +317,36 @@ function renderProviders() {
       $('.p-key', node).placeholder = '保存后清除 Key';
     });
     $('.p-test', node).addEventListener('click', () => testProviderCard(node));
+    $('.p-remove', node).addEventListener('click', () => removeProvider(p.id));
     list.appendChild(node);
   }
+}
+
+function removeProvider(providerId) {
+  if (state.providers.length <= 1) {
+    toast('至少保留一个模型服务', true);
+    return;
+  }
+  const affected = [...state.panelists, state.moderator].filter(
+    (p) => p && p.providerId === providerId && p.enabled !== false
+  );
+  if (affected.length && !confirm(`有 ${affected.length} 个角色正在使用这个服务。删除后会自动改派到其他可用服务，确定删除吗？`)) {
+    return;
+  }
+  state.providers = state.providers.filter((p) => p.id !== providerId);
+  const fallback = state.providers.find((p) => p.type === 'demo') || state.providers.find((p) => p.enabled !== false) || state.providers[0];
+  if (fallback) {
+    for (const p of [...state.panelists, state.moderator]) {
+      if (p && p.providerId === providerId) {
+        p.providerId = fallback.id;
+        p.model = fallback.defaultModel || fallback.models?.[0] || 'default';
+      }
+    }
+  }
+  renderProviders();
+  renderGuests();
+  renderModerator();
+  toast('已移除；点「保存设置」后生效');
 }
 
 function collectProvider(node) {
@@ -416,21 +444,26 @@ async function saveSettings() {
   }
 }
 
-function addProvider(type) {
-  const labels = { openai: '自定义 OpenAI', anthropic: '自定义 Anthropic', gemini: '自定义 Gemini', cli: '自定义 CLI', demo: '自定义 Demo' };
-  const bases = {
-    openai: 'https://api.openai.com/v1',
-    anthropic: 'https://api.anthropic.com',
-    gemini: 'https://generativelanguage.googleapis.com/v1beta',
-    cli: '',
-    demo: ''
+function addProvider(presetKey) {
+  const presets = {
+    openai: { type: 'openai', label: '自定义 OpenAI', baseUrl: 'https://api.openai.com/v1', models: ['model-name'] },
+    dashscope: { type: 'openai', label: '阿里百炼', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', models: ['qwen-plus', 'qwen-max'] },
+    moonshot: { type: 'openai', label: 'Kimi（Moonshot）', baseUrl: 'https://api.moonshot.cn/v1', models: ['moonshot-v1-8k', 'moonshot-v1-32k'] },
+    hunyuan: { type: 'openai', label: '腾讯混元', baseUrl: 'https://api.hunyuan.cloud.tencent.com/v1', models: ['hunyuan-turbos-latest'] },
+    zhipu: { type: 'openai', label: '智谱 GLM', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', models: ['glm-4-plus'] },
+    anthropic: { type: 'anthropic', label: '自定义 Anthropic', baseUrl: 'https://api.anthropic.com', models: ['claude-sonnet-4-5'] },
+    gemini: { type: 'gemini', label: '自定义 Gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', models: ['gemini-2.5-flash'] },
+    cli: { type: 'cli', label: '自定义 CLI', baseUrl: '', models: ['default'] },
+    demo: { type: 'demo', label: '自定义 Demo', baseUrl: '', models: ['demo-fast'] }
   };
-  const models = type === 'demo' ? ['demo-fast'] : type === 'cli' ? ['default'] : ['model-name'];
+  const preset = presets[presetKey] || presets.openai;
+  const type = preset.type;
+  const models = [...preset.models];
   state.providers.push({
-    id: `custom-${type}-${Date.now()}`,
+    id: `custom-${presetKey}-${Date.now()}`,
     type,
-    label: labels[type],
-    baseUrl: bases[type],
+    label: preset.label,
+    baseUrl: preset.baseUrl,
     models,
     defaultModel: models[0],
     enabled: true,

@@ -55,9 +55,22 @@ node server.mjs
 
 保存后可以把任意嘉宾的服务切换成它。
 
+### 国内模型（同样走 OpenAI 兼容）
+
+设置 → 模型服务 → 点「＋ 百炼 / ＋ Kimi / ＋ 混元 / ＋ 智谱」可一键添加，Base URL 和默认模型已填好；具体模型名以各家控制台当前文档为准。
+
+| 服务 | Base URL | 模型示例 |
+|------|----------|----------|
+| 阿里云百炼（DashScope） | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus`、`qwen-max` |
+| Kimi（Moonshot） | `https://api.moonshot.cn/v1` | `moonshot-v1-8k`、`moonshot-v1-32k` |
+| 腾讯混元 | `https://api.hunyuan.cloud.tencent.com/v1` | `hunyuan-turbos-latest` |
+| 智谱 GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-4-plus` |
+
+> 这些服务都提供 OpenAI 兼容接口，所以不需要改代码；填 API Key、选模型即可。如果某家接口路径或模型名变了，直接在设置里改 Base URL/模型名。
+
 ![模型服务设置](docs/settings.png)
 
-### Claude Code / Codex（订阅制，无需 API Key）
+### Claude Code / Codex（CLI 订阅，无需 API Key）
 
 应用通过本机 CLI 调用，使用你已经登录的订阅：
 
@@ -69,6 +82,12 @@ node server.mjs
 - **Gemini CLI（预留）**：当前预设为 `gemini -p "{prompt}"`；安装并登录 Gemini CLI 后在设置里启用即可。
 
 CLI 在 `~/.ai-seminar/workdir` 这个中性目录运行，不会加载 Vault 的 `CLAUDE.md`/hooks；命令参数可在设置里编辑。**自定义 CLI 命令具有本机执行能力，只添加你信任的命令。**
+
+> 📌 **「Claude Code CLI」到底用哪个模型？** 它调用的是你本机的 `claude` 命令，**跟随即时配置**：本机实测 `~/.claude/settings.json` 把 `ANTHROPIC_BASE_URL` 指向 `https://api.deepseek.com/anthropic`、模型为 `deepseek-flash`，所以这里入席的「Claude Code CLI」实际由 **DeepSeek** 发言，而不是 Anthropic API。如果 cc-switch 切换了 Claude Code 的配置，它会跟着变。想要真正的 Anthropic Claude，请用 Anthropic API Key。
+
+### 删除服务
+
+每个模型服务卡片有「删除服务」；如果有嘉宾/主持人正在使用它，会先确认，并自动把受影响角色改派到其他可用服务。删除后点「保存设置」生效。
 
 ### API Key 存储
 

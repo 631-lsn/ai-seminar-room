@@ -16,7 +16,7 @@
     {
       "id": "claude-cli",
       "type": "cli",
-      "label": "Claude Code（订阅）",
+      "label": "Claude Code CLI（跟随本机配置）",
       "preset": "claude",
       "command": ["claude", "-p", "--permission-mode", "plan", "{prompt}"],
       "stdinPrompt": false,
