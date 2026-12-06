@@ -320,6 +320,10 @@ function renderProviders() {
     if (p.type !== 'cli') {
       $('.provider-advanced', node).style.display = 'none';
     }
+    if (p.type !== 'openai') {
+      $('.p-models-btn', node).style.display = 'none';
+    }
+    $('.p-models-btn', node).addEventListener('click', () => fetchModelsCard(node));
     $('.p-clear', node).addEventListener('click', () => {
       node.dataset.clearKey = '1';
       $('.p-key', node).value = '';
@@ -394,6 +398,39 @@ function collectProvider(node) {
   return out;
 }
 
+async function fetchModelsCard(node) {
+  const resultEl = $('.test-result', node);
+  const btn = $('.p-models-btn', node);
+  resultEl.textContent = '拉取中…';
+  resultEl.className = 'test-result';
+  btn.disabled = true;
+  try {
+    const provider = collectProvider(node);
+    const data = await api('/api/provider/models', {
+      method: 'POST',
+      body: JSON.stringify({
+        providerId: provider.id,
+        provider,
+        apiKey: provider.apiKey || undefined,
+        baseUrl: provider.baseUrl || undefined
+      })
+    });
+    const models = data.models || [];
+    $('.p-models', node).value = models.join(', ');
+    const currentDefault = $('.p-default', node).value.trim();
+    if (!currentDefault || !models.includes(currentDefault)) {
+      $('.p-default', node).value = models[0] || '';
+    }
+    resultEl.textContent = `✓ 获取 ${models.length} 个模型，请保存设置`;
+    resultEl.className = 'test-result ok';
+  } catch (err) {
+    resultEl.textContent = `✗ ${err.message}`;
+    resultEl.className = 'test-result err';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 async function testProviderCard(node) {
   const resultEl = $('.test-result', node);
   resultEl.textContent = '测试中…';
@@ -457,7 +494,7 @@ function addProvider(presetKey) {
   const presets = {
     openai: { type: 'openai', label: '自定义 OpenAI', baseUrl: 'https://api.openai.com/v1', models: ['model-name'] },
     dashscope: { type: 'openai', label: '阿里百炼', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', models: ['qwen-plus', 'qwen-max'] },
-    moonshot: { type: 'openai', label: 'Kimi（Moonshot）', baseUrl: 'https://api.moonshot.cn/v1', models: ['moonshot-v1-8k', 'moonshot-v1-32k'] },
+    moonshot: { type: 'openai', label: 'Kimi（Moonshot）', baseUrl: 'https://api.moonshot.cn/v1', models: ['kimi-k2.6', 'kimi-k3', 'kimi-k2.7-code'] },
     hunyuan: { type: 'openai', label: '腾讯混元', baseUrl: 'https://api.hunyuan.cloud.tencent.com/v1', models: ['hunyuan-turbos-latest'] },
     zhipu: { type: 'openai', label: '智谱 GLM', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', models: ['glm-4-plus'] },
     anthropic: { type: 'anthropic', label: '自定义 Anthropic', baseUrl: 'https://api.anthropic.com', models: ['claude-sonnet-4-5'] },

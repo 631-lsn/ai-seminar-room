@@ -16,7 +16,7 @@ import {
 } from './lib/config.mjs';
 import { buildSession, runSession } from './lib/engine.mjs';
 import { exportSession, listFolders } from './lib/export.mjs';
-import { testProvider } from './lib/providers.mjs';
+import { testProvider, listModels } from './lib/providers.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -215,6 +215,24 @@ const server = http.createServer(async (req, res) => {
       try {
         const result = await testProvider(testTarget);
         return sendJson(res, 200, { ok: true, text: result.text, usage: result.usage });
+      } catch (err) {
+        return sendError(res, 400, err?.message || String(err));
+      }
+    }
+
+    if (req.method === 'POST' && pathname === '/api/provider/models') {
+      const body = await readBody(req);
+      const saved = getProvider(cfg, body.providerId);
+      const provider = saved || body.provider;
+      if (!provider) return sendError(res, 404, '找不到模型服务。');
+      const target = {
+        ...provider,
+        ...(body.apiKey ? { apiKey: body.apiKey } : {}),
+        ...(body.baseUrl ? { baseUrl: body.baseUrl } : {})
+      };
+      try {
+        const models = await listModels(target);
+        return sendJson(res, 200, { ok: true, models });
       } catch (err) {
         return sendError(res, 400, err?.message || String(err));
       }

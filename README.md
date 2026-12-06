@@ -62,11 +62,15 @@ node server.mjs
 | 服务 | Base URL | 模型示例 |
 |------|----------|----------|
 | 阿里云百炼（DashScope） | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus`、`qwen-max` |
-| Kimi（Moonshot） | `https://api.moonshot.cn/v1` | `moonshot-v1-8k`、`moonshot-v1-32k` |
+| Kimi（Moonshot） | `https://api.moonshot.cn/v1`（国际版 `.ai`） | `kimi-k2.6`、`kimi-k3`、`kimi-k2.7-code`（以 `/v1/models` 为准） |
 | 腾讯混元 | `https://api.hunyuan.cloud.tencent.com/v1` | `hunyuan-turbos-latest` |
 | 智谱 GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-4-plus` |
 
 > 这些服务都提供 OpenAI 兼容接口，所以不需要改代码；填 API Key、选模型即可。如果某家接口路径或模型名变了，直接在设置里改 Base URL/模型名。
+
+**模型名怎么改？** 在「设置 → 模型服务 → 模型（逗号分隔）」里直接改字符串，或者点卡片上的 **「拉取模型」** 按钮，应用会调用该服务的 `GET /v1/models`（带你的 Key）把实时 model ID 列表拉回来，自动填入模型框。这样不用猜名字。
+
+> Kimi 的 model ID 换代很快（旧的 `moonshot-v1-8k/32k` 可能已下线；Kimi App 的「v3.1」也不等于 API model ID）。以「拉取模型」或 [platform.moonshot.cn](https://platform.moonshot.cn) 控制台显示为准。Kimi 国内版 `.cn` 与国际版 `.ai` 的 Key 是区域锁定的，Base URL 要和 Key 匹配。
 
 ![模型服务设置](docs/settings.png)
 
