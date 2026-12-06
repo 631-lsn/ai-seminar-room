@@ -292,21 +292,41 @@ function renderFolders() {
 
 /* ---------------- Provider settings ---------------- */
 
+function updateModelSummary(node) {
+  const all = node._allModels || [];
+  const selected = node._selectedModels || new Set();
+  const search = ($('.p-model-search', node)?.value || '').trim().toLowerCase();
+  const filtered = all.filter((m) => !search || m.toLowerCase().includes(search));
+  $('.p-models-summary', node).textContent = `已选 ${selected.size} 个 · 共 ${all.length} 个${search ? `（匹配 ${filtered.length} 个）` : ''}`;
+}
+
+function renderModelRows(node) {
+  const all = node._allModels || [];
+  const selected = node._selectedModels || new Set();
+  const search = ($('.p-model-search', node)?.value || '').trim().toLowerCase();
+  const filtered = all.filter((m) => !search || m.toLowerCase().includes(search));
+  const list = $('.p-models-list', node);
+  list.innerHTML = filtered.length
+    ? filtered
+        .map((m) => `<label class="model-row ${selected.has(m) ? 'selected' : ''}"><input type="checkbox" value="${escapeHtml(m)}" ${selected.has(m) ? 'checked' : ''} /><span>${escapeHtml(m)}</span></label>`)
+        .join('')
+    : '<div class="model-empty">没有匹配的模型</div>';
+  updateModelSummary(node);
+}
+
 function setModelOptions(node, models, selectedModels, defaultModel) {
-  const sel = $('.p-models-select', node);
   const list = [...new Set((models || []).filter(Boolean))];
   if (defaultModel && !list.includes(defaultModel)) list.unshift(defaultModel);
-  const selected = new Set(
-    selectedModels && selectedModels.length ? selectedModels.filter((m) => list.includes(m)) : list
-  );
-  sel.innerHTML = list
-    .map((m) => `<option value="${escapeHtml(m)}" ${selected.has(m) ? 'selected' : ''}>${escapeHtml(m)}</option>`)
-    .join('');
+  node._allModels = list;
+  const selected = new Set((selectedModels || []).filter((m) => list.includes(m)));
+  if (!selected.size && defaultModel && list.includes(defaultModel)) selected.add(defaultModel);
+  node._selectedModels = selected;
+  renderModelRows(node);
   syncDefaultSelect(node, defaultModel);
 }
 
 function syncDefaultSelect(node, preferred) {
-  const models = $$('.p-models-select option', node).filter((o) => o.selected).map((o) => o.value);
+  const models = [...(node._selectedModels || [])];
   const def = $('.p-default-select', node);
   const current = preferred ?? def.value;
   if (!models.length) {
@@ -323,17 +343,9 @@ function addModelToCard(node) {
   const input = $('.p-model-input', node);
   const value = input.value.trim();
   if (!value) return;
-  const sel = $('.p-models-select', node);
-  const existing = Array.from(sel.options).find((o) => o.value === value);
-  if (existing) {
-    existing.selected = true;
-  } else {
-    const option = document.createElement('option');
-    option.value = value;
-    option.textContent = value;
-    option.selected = true;
-    sel.appendChild(option);
-  }
+  if (!node._allModels.includes(value)) node._allModels.push(value);
+  node._selectedModels.add(value);
+  renderModelRows(node);
   syncDefaultSelect(node, value);
   input.value = '';
   toast(`已添加模型：${value}`);
@@ -356,7 +368,21 @@ function renderProviders() {
     $('.p-key', node).placeholder = p.hasKey ? `已配置 ${p.apiKeyHint || ''}` : '未配置';
     const modelList = p.models || [];
     setModelOptions(node, modelList, modelList, p.defaultModel || modelList[0] || '');
-    $('.p-models-select', node).addEventListener('change', () => syncDefaultSelect(node));
+    $('.p-model-search', node).addEventListener('input', () => renderModelRows(node));
+    $('.p-model-clear', node).addEventListener('click', () => {
+      node._selectedModels.clear();
+      renderModelRows(node);
+      syncDefaultSelect(node);
+    });
+    $('.p-models-list', node).addEventListener('change', (e) => {
+      if (!e.target.matches('input[type="checkbox"]')) return;
+      const value = e.target.value;
+      if (e.target.checked) node._selectedModels.add(value);
+      else node._selectedModels.delete(value);
+      e.target.closest('.model-row')?.classList.toggle('selected', e.target.checked);
+      updateModelSummary(node);
+      syncDefaultSelect(node);
+    });
     $('.p-model-add', node).addEventListener('click', () => addModelToCard(node));
     $('.p-model-input', node).addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -421,7 +447,7 @@ function collectProvider(node) {
   const id = node.dataset.id;
   const type = node.dataset.type;
   const preset = node.dataset.preset || '';
-  const selectedModels = $$('.p-models-select option', node).filter((o) => o.selected).map((o) => o.value);
+  const selectedModels = [...(node._selectedModels || [])];
   let command = [];
   if (type === 'cli') {
     try {
@@ -476,8 +502,10 @@ async function fetchModelsCard(node) {
     const models = data.models || [];
     const currentDefault = $('.p-default-select', node).value.trim();
     const preferred = models.includes(currentDefault) ? currentDefault : models[0] || '';
-    setModelOptions(node, models, models, preferred);
-    resultEl.textContent = `✓ 获取 ${models.length} 个模型；可多选，默认模型用下拉框选；请保存设置`;
+    const kept = [...(node._selectedModels || [])].filter((m) => models.includes(m));
+    if (!kept.length && preferred) kept.push(preferred);
+    setModelOptions(node, models, kept, preferred);
+    resultEl.textContent = `✓ 获取 ${models.length} 个模型；保留 ${kept.length} 个已选；搜索/勾选后保存`;
     resultEl.className = 'test-result ok';
   } catch (err) {
     resultEl.textContent = `✗ ${err.message}`;

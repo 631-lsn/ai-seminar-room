@@ -210,8 +210,15 @@
       <div class="provider-grid">
         <label class="p-base-wrap">Base URL<input class="p-base" placeholder="https://…" /></label>
         <label class="p-key-wrap">API Key<input class="p-key" type="password" autocomplete="off" placeholder="留空保持不变" /></label>
-        <label class="full">模型列表（可多选；⌘/Ctrl + 点击）
-          <select class="p-models-select" multiple size="6"></select>
+        <label class="full">模型列表（可多选；支持搜索）
+          <div class="model-picker">
+            <div class="model-picker-head">
+              <input class="p-model-search" placeholder="搜索模型 ID，例如 qwen、kimi" />
+              <button class="ghost tiny p-model-clear" type="button">清空已选</button>
+            </div>
+            <div class="p-models-list" role="listbox" aria-multiselectable="true"></div>
+            <div class="p-models-summary">已选 0 个</div>
+          </div>
         </label>
         <label>默认模型（下拉选择）<select class="p-default-select"></select></label>
         <label class="full">手动添加模型
