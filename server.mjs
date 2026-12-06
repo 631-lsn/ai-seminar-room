@@ -1,5 +1,6 @@
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
@@ -325,10 +326,38 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+const HOST = process.env.HOST || '127.0.0.1';
+const IS_LAN = !['127.0.0.1', 'localhost', '::1'].includes(HOST);
+
+function lanUrls(port) {
+  const urls = [];
+  try {
+    for (const [name, addrs] of Object.entries(os.networkInterfaces())) {
+      for (const a of addrs || []) {
+        if (a.family === 'IPv4' && !a.internal) urls.push(`http://${a.address}:${port}（${name}）`);
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+  return urls;
+}
+
 function listen(port, attempt = 0) {
-  server.listen(port, '127.0.0.1', () => {
+  server.listen(port, HOST, () => {
     const url = `http://127.0.0.1:${port}`;
-    console.log(`\n  AI 研讨室已启动：${url}\n  配置文件：${path.join(process.env.HOME || '', '.ai-seminar/config.json')}\n`);
+    console.log(`\n  AI 研讨室已启动：${url}（本机）`);
+    if (IS_LAN) {
+      const urls = lanUrls(port);
+      if (urls.length) {
+        console.log('  手机 / 局域网访问（同一 Wi-Fi）：');
+        for (const u of urls) console.log(`    ${u}`);
+      } else {
+        console.log('  （未检测到局域网 IPv4 地址）');
+      }
+      console.log('  ⚠️ 局域网模式：同一网络下的其他设备也能访问本应用（可发起研讨、写入 Vault），请只在可信网络使用。');
+    }
+    console.log(`  配置文件：${path.join(process.env.HOME || '', '.ai-seminar/config.json')}\n`);
     if (!process.env.NO_OPEN && attempt === 0) {
       try {
         spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
