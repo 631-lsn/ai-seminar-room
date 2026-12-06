@@ -180,19 +180,27 @@ function defaultModelFor(providerId) {
   return p?.defaultModel || p?.models?.[0] || 'default';
 }
 
-let rosterSaveTimer = null;
-function scheduleRosterSave() {
+let autoSaveTimer = null;
+function scheduleAutoSave() {
   if (!state.config) return;
-  clearTimeout(rosterSaveTimer);
-  rosterSaveTimer = setTimeout(async () => {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(async () => {
     try {
       const data = await api('/api/config', {
         method: 'POST',
-        body: JSON.stringify({ panelists: state.panelists, moderator: state.moderator })
+        body: JSON.stringify({
+          panelists: state.panelists,
+          moderator: state.moderator,
+          defaults: {
+            rounds: Number($('#rounds').value) || 3,
+            temperature: Number($('#temperature').value) || 0,
+            maxTokens: Math.min(4000, Math.max(100, Number($('#maxTokens').value) || 900))
+          }
+        })
       });
       state.config = { ...state.config, ...data };
     } catch (err) {
-      toast(`嘉宾配置自动保存失败：${err.message}`, true);
+      toast(`配置自动保存失败：${err.message}`, true);
     }
   }, 500);
 }
@@ -237,36 +245,36 @@ function renderGuests() {
     $('.g-name', node).addEventListener('input', (e) => {
       p.name = e.target.value;
       $('.avatar', node).textContent = initials(p.name);
-      scheduleRosterSave();
+      scheduleAutoSave();
     });
     $('.g-provider', node).addEventListener('change', (e) => {
       p.providerId = e.target.value;
       p.model = defaultModelFor(p.providerId);
       modelSel.innerHTML = modelOptions(p.providerId, p.model);
       modelSel.value = p.model;
-      scheduleRosterSave();
+      scheduleAutoSave();
     });
     modelSel.addEventListener('change', (e) => {
       p.model = e.target.value;
-      scheduleRosterSave();
+      scheduleAutoSave();
     });
     $('.g-role', node).addEventListener('input', (e) => {
       p.role = e.target.value;
-      scheduleRosterSave();
+      scheduleAutoSave();
     });
     $('.g-enabled', node).addEventListener('change', (e) => {
       p.enabled = e.target.checked;
-      scheduleRosterSave();
+      scheduleAutoSave();
     });
     $('.g-color', node).addEventListener('input', (e) => {
       p.color = e.target.value;
       node.style.setProperty('--c', p.color);
-      scheduleRosterSave();
+      scheduleAutoSave();
     });
     $('.g-remove', node).addEventListener('click', () => {
       state.panelists = state.panelists.filter((x) => x.id !== p.id);
       renderGuests();
-      scheduleRosterSave();
+      scheduleAutoSave();
     });
     list.appendChild(node);
   });
@@ -289,15 +297,15 @@ function bindModerator() {
     state.moderator.model = defaultModelFor(e.target.value);
     $('#modModel').innerHTML = modelOptions(e.target.value, state.moderator.model);
     $('#modModel').value = state.moderator.model;
-    scheduleRosterSave();
+    scheduleAutoSave();
   });
   $('#modModel').addEventListener('change', (e) => {
     state.moderator.model = e.target.value;
-    scheduleRosterSave();
+    scheduleAutoSave();
   });
   $('#modRole').addEventListener('input', (e) => {
     state.moderator.role = e.target.value;
-    scheduleRosterSave();
+    scheduleAutoSave();
   });
 }
 
@@ -314,7 +322,7 @@ function addGuest() {
     enabled: true
   });
   renderGuests();
-  scheduleRosterSave();
+  scheduleAutoSave();
 }
 
 /* ---------------- Folders / export ---------------- */
@@ -1030,8 +1038,15 @@ function bindUI() {
   });
   $('#refreshFoldersBtn').addEventListener('click', () => loadFolders().then(() => toast('文件夹已刷新')).catch((e) => toast(e.message, true)));
   $('#folderSelect').addEventListener('change', (e) => { state.lastFolder = e.target.value; });
-  $('#rounds').addEventListener('input', updateRangeLabels);
-  $('#temperature').addEventListener('input', updateRangeLabels);
+  $('#rounds').addEventListener('input', () => {
+    updateRangeLabels();
+    scheduleAutoSave();
+  });
+  $('#temperature').addEventListener('input', () => {
+    updateRangeLabels();
+    scheduleAutoSave();
+  });
+  $('#maxTokens').addEventListener('input', scheduleAutoSave);
   $$('.info-btn[data-help]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
