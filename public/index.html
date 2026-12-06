@@ -67,9 +67,18 @@
         <section class="panel compact">
           <div class="panel-title"><span>研讨参数</span></div>
           <div class="range-row">
-            <label>轮数</label>
+            <label>轮数<button class="info-btn" type="button" data-help="roundsHelp" title="点击查看说明">?</button></label>
             <input id="rounds" type="range" min="1" max="5" value="3" />
             <span class="range-val" id="roundsVal">3</span>
+          </div>
+          <div class="param-help hidden" id="roundsHelp">
+            <p><strong>轮数 = 大家讨论几轮。</strong>第 1 轮各嘉宾<b>独立作答</b>（互相看不见）；之后每轮都能看到上一轮记录，指出同意/分歧、修正立场；最后主持人总结。</p>
+            <ul>
+              <li><strong>1 轮</strong>：快速拿到多个模型的"第一反应"，最快最省</li>
+              <li><strong>2~3 轮</strong>：常规讨论，能互相补充、纠错（推荐 3）</li>
+              <li><strong>4~5 轮</strong>：争议大、要反复打磨的复杂议题；更慢更贵</li>
+            </ul>
+            <p>成本提示：总调用数 ≈ <strong>轮数 × 嘉宾数 + 1</strong>（主持人），轮数越多耗时与 token 消耗越高。</p>
           </div>
           <div class="range-row">
             <label>温度<button class="info-btn" type="button" data-help="tempHelp" title="点击查看说明">?</button></label>
