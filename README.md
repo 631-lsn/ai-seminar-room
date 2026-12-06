@@ -57,14 +57,17 @@ node server.mjs
 
 ### 国内模型（同样走 OpenAI 兼容）
 
-设置 → 模型服务 → 点「＋ 百炼 / ＋ Kimi / ＋ 混元 / ＋ 智谱」可一键添加，Base URL 和默认模型已填好；具体模型名以各家控制台当前文档为准。
+设置 → 模型服务 → 点「＋ 百炼 / ＋ Kimi / ＋ 混元 / ＋ TokenHub / ＋ 智谱」可一键添加，Base URL 和默认模型已填好；具体模型名以各家控制台当前文档为准。
 
 | 服务 | Base URL | 模型示例 |
 |------|----------|----------|
 | 阿里云百炼（DashScope） | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus`、`qwen-max` |
 | Kimi（Moonshot） | `https://api.moonshot.cn/v1`（国际版 `.ai`） | `kimi-k2.6`、`kimi-k3`、`kimi-k2.7-code`（以 `/v1/models` 为准） |
 | 腾讯混元 | `https://api.hunyuan.cloud.tencent.com/v1` | `hunyuan-turbos-latest` |
+| 腾讯 TokenHub（国际站） | `https://tokenhub-intl.tencentmaas.com/v1` | `hy4-flash`、`hy4`、`deepseek-v4-pro`、`glm-5.4`、`kimi-k3.1-pro`（点「拉取模型」看全量） |
 | 智谱 GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-4-plus` |
+
+> 📌 **TokenHub 说明**：腾讯云的模型聚合网关，一个 Key 可调混元 Hy4、DeepSeek、GLM、Kimi、MiniMax 等几十个模型。分为**广州站**（`https://tokenhub.tencentmaas.com/v1`）和**国际站**（`https://tokenhub-intl.tencentmaas.com/v1`），**两站的 API Key 不互通**，报 `401 invalid_api_key` 时先核对 Key 与站点是否匹配；Key 只能配 TokenHub 地址，不能配普通混元地址 `api.hunyuan.cloud.tencent.com`。
 
 > 这些服务都提供 OpenAI 兼容接口，所以不需要改代码；填 API Key、选模型即可。如果某家接口路径或模型名变了，直接在设置里改 Base URL/模型名。
 

@@ -587,6 +587,7 @@ function addProvider(presetKey) {
     dashscope: { type: 'openai', label: '阿里百炼', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', models: ['qwen-plus', 'qwen-max'] },
     moonshot: { type: 'openai', label: 'Kimi（Moonshot）', baseUrl: 'https://api.moonshot.cn/v1', models: ['kimi-k2.6', 'kimi-k3', 'kimi-k2.7-code'] },
     hunyuan: { type: 'openai', label: '腾讯混元', baseUrl: 'https://api.hunyuan.cloud.tencent.com/v1', models: ['hunyuan-turbos-latest'] },
+    tokenhub: { type: 'openai', label: '腾讯 TokenHub（国际站）', baseUrl: 'https://tokenhub-intl.tencentmaas.com/v1', models: ['hy4-flash', 'hy4', 'deepseek-v4-pro', 'glm-5.4', 'kimi-k3.1-pro'] },
     zhipu: { type: 'openai', label: '智谱 GLM', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', models: ['glm-4-plus'] },
     anthropic: { type: 'anthropic', label: '自定义 Anthropic', baseUrl: 'https://api.anthropic.com', models: ['claude-sonnet-4-5'] },
     gemini: { type: 'gemini', label: '自定义 Gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', models: ['gemini-2.5-flash'] },
