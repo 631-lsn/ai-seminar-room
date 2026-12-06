@@ -180,9 +180,17 @@ function defaultModelFor(providerId) {
   return p?.defaultModel || p?.models?.[0] || 'default';
 }
 
-function modelPlaceholder(providerId) {
+function modelOptions(providerId, selected) {
   const p = state.providers.find((x) => x.id === providerId);
-  return (p?.models || []).join(' / ') || 'default';
+  const list = [...new Set([...(p?.models || []), p?.defaultModel].filter(Boolean))];
+  if (!list.length) list.push('default');
+  const opts = list.map(
+    (m) => `<option value="${escapeHtml(m)}" ${m === selected ? 'selected' : ''}>${escapeHtml(m)}</option>`
+  );
+  if (selected && !list.includes(selected)) {
+    opts.push(`<option value="${escapeHtml(selected)}" selected>${escapeHtml(selected)}（不在设置列表）</option>`);
+  }
+  return opts.join('');
 }
 
 function renderGuests() {
@@ -200,8 +208,11 @@ function renderGuests() {
     $('.avatar', node).textContent = initials(p.name);
     $('.g-name', node).value = p.name || '';
     $('.g-provider', node).innerHTML = providerOptions(p.providerId);
-    $('.g-model', node).value = p.model || defaultModelFor(p.providerId);
-    $('.g-model', node).placeholder = modelPlaceholder(p.providerId);
+    const modelSel = $('.g-model', node);
+    const currentModel = p.model || defaultModelFor(p.providerId);
+    modelSel.innerHTML = modelOptions(p.providerId, currentModel);
+    modelSel.value = currentModel;
+    if (!p.model) p.model = currentModel;
     $('.g-role', node).value = p.role || '';
     $('.g-enabled', node).checked = p.enabled !== false;
     $('.g-color', node).value = p.color || PALETTE[index % PALETTE.length];
@@ -212,13 +223,11 @@ function renderGuests() {
     });
     $('.g-provider', node).addEventListener('change', (e) => {
       p.providerId = e.target.value;
-      $('.g-model', node).placeholder = modelPlaceholder(p.providerId);
-      if (!p.model || p.model === 'default') {
-        p.model = defaultModelFor(p.providerId);
-        $('.g-model', node).value = p.model;
-      }
+      p.model = defaultModelFor(p.providerId);
+      modelSel.innerHTML = modelOptions(p.providerId, p.model);
+      modelSel.value = p.model;
     });
-    $('.g-model', node).addEventListener('input', (e) => { p.model = e.target.value; });
+    modelSel.addEventListener('change', (e) => { p.model = e.target.value; });
     $('.g-role', node).addEventListener('input', (e) => { p.role = e.target.value; });
     $('.g-enabled', node).addEventListener('change', (e) => { p.enabled = e.target.checked; });
     $('.g-color', node).addEventListener('input', (e) => {
@@ -236,8 +245,10 @@ function renderGuests() {
 function renderModerator() {
   const p = state.moderator || {};
   $('#modProvider').innerHTML = providerOptions(p.providerId);
-  $('#modModel').value = p.model || defaultModelFor(p.providerId);
-  $('#modModel').placeholder = modelPlaceholder(p.providerId);
+  const currentModel = p.model || defaultModelFor(p.providerId);
+  $('#modModel').innerHTML = modelOptions(p.providerId, currentModel);
+  $('#modModel').value = currentModel;
+  if (!p.model) state.moderator.model = currentModel;
   $('#modRole').value = p.role || '';
   $('#moderatorSummary').textContent = `主持人：${p.name || '主持人'}`;
 }
@@ -246,10 +257,10 @@ function bindModerator() {
   $('#modProvider').addEventListener('change', (e) => {
     state.moderator.providerId = e.target.value;
     state.moderator.model = defaultModelFor(e.target.value);
+    $('#modModel').innerHTML = modelOptions(e.target.value, state.moderator.model);
     $('#modModel').value = state.moderator.model;
-    $('#modModel').placeholder = modelPlaceholder(e.target.value);
   });
-  $('#modModel').addEventListener('input', (e) => { state.moderator.model = e.target.value; });
+  $('#modModel').addEventListener('change', (e) => { state.moderator.model = e.target.value; });
   $('#modRole').addEventListener('input', (e) => { state.moderator.role = e.target.value; });
 }
 
