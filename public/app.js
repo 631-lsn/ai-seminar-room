@@ -180,6 +180,11 @@ function defaultModelFor(providerId) {
   return p?.defaultModel || p?.models?.[0] || 'default';
 }
 
+function modelPlaceholder(providerId) {
+  const p = state.providers.find((x) => x.id === providerId);
+  return (p?.models || []).join(' / ') || 'default';
+}
+
 function renderGuests() {
   const list = $('#guestList');
   list.innerHTML = '';
@@ -196,6 +201,7 @@ function renderGuests() {
     $('.g-name', node).value = p.name || '';
     $('.g-provider', node).innerHTML = providerOptions(p.providerId);
     $('.g-model', node).value = p.model || defaultModelFor(p.providerId);
+    $('.g-model', node).placeholder = modelPlaceholder(p.providerId);
     $('.g-role', node).value = p.role || '';
     $('.g-enabled', node).checked = p.enabled !== false;
     $('.g-color', node).value = p.color || PALETTE[index % PALETTE.length];
@@ -206,6 +212,7 @@ function renderGuests() {
     });
     $('.g-provider', node).addEventListener('change', (e) => {
       p.providerId = e.target.value;
+      $('.g-model', node).placeholder = modelPlaceholder(p.providerId);
       if (!p.model || p.model === 'default') {
         p.model = defaultModelFor(p.providerId);
         $('.g-model', node).value = p.model;
@@ -230,6 +237,7 @@ function renderModerator() {
   const p = state.moderator || {};
   $('#modProvider').innerHTML = providerOptions(p.providerId);
   $('#modModel').value = p.model || defaultModelFor(p.providerId);
+  $('#modModel').placeholder = modelPlaceholder(p.providerId);
   $('#modRole').value = p.role || '';
   $('#moderatorSummary').textContent = `主持人：${p.name || '主持人'}`;
 }
@@ -239,6 +247,7 @@ function bindModerator() {
     state.moderator.providerId = e.target.value;
     state.moderator.model = defaultModelFor(e.target.value);
     $('#modModel').value = state.moderator.model;
+    $('#modModel').placeholder = modelPlaceholder(e.target.value);
   });
   $('#modModel').addEventListener('input', (e) => { state.moderator.model = e.target.value; });
   $('#modRole').addEventListener('input', (e) => { state.moderator.role = e.target.value; });

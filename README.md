@@ -85,6 +85,30 @@ CLI 在 `~/.ai-seminar/workdir` 这个中性目录运行，不会加载 Vault �
 
 > 📌 **「Claude Code CLI」到底用哪个模型？** 它调用的是你本机的 `claude` 命令，**跟随即时配置**：本机实测 `~/.claude/settings.json` 把 `ANTHROPIC_BASE_URL` 指向 `https://api.deepseek.com/anthropic`、模型为 `deepseek-flash`，所以这里入席的「Claude Code CLI」实际由 **DeepSeek** 发言，而不是 Anthropic API。如果 cc-switch 切换了 Claude Code 的配置，它会跟着变。想要真正的 Anthropic Claude，请用 Anthropic API Key。
 
+#### CLI 模型怎么选？
+
+应用会把嘉宾的「模型」字段作为 `--model` 传给 CLI；留空或填 `default` 时**不传** `--model`，沿用 CLI 自己的默认配置。
+
+- **Claude Code**：`--model` 支持 `opus` / `sonnet` / `haiku` 或完整模型名。注意本机的别名映射（来自 `~/.claude/settings.json`）：
+
+| 在应用里填 | 本机 Claude Code 实际使用 |
+|------------|---------------------------|
+| `default` | `ANTHROPIC_MODEL` → `deepseek-flash` |
+| `opus` | `deepseek-v4-pro[1M]` |
+| `sonnet` | `deepseek-flash[1m]` |
+| `haiku` | `deepseek-flash` |
+
+> 所以在**当前这台机器**上，选 Opus/Sonnet 只是切换 DeepSeek 的两个变体，并不是 Anthropic 的 Opus/Sonnet。要使用真正的 Anthropic 模型，需要把 Claude Code 的供应商切回 Anthropic（cc-switch），或者直接用 Anthropic API Key；`--model` 里写完整模型名时，必须与当前 Base URL 支持的模型匹配。
+
+- **Codex**：模型跟随 `~/.codex/config.toml`；应用传 `--model` 可覆盖。填 `default` 表示继承。可用模型名以你的 Codex 订阅/配置为准（如 `gpt-5-codex`）。
+- **Gemini CLI**：使用 `-m {model}`；安装后按 Gemini CLI 支持的模型名填写。
+
+模型的候选列表可以在「设置 → 模型服务 → 模型（逗号分隔）」里维护；嘉宾卡片的模型输入框会把这些候选显示为 placeholder。
+
+> 自定义 CLI 想使用模型选择，请在命令参数里加 `--model {model}`（或该 CLI 对应的 flag）；没有 `{model}` 占位符时，模型字段不会生效。填 `default` 或留空时会自动省略该参数。
+
+实测：本机 `claude-cli` 用 `default` 与 `sonnet` 都返回正常（二者都映射到 DeepSeek 变体）。
+
 ### 删除服务
 
 每个模型服务卡片有「删除服务」；如果有嘉宾/主持人正在使用它，会先确认，并自动把受影响角色改派到其他可用服务。删除后点「保存设置」生效。
