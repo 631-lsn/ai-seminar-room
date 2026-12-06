@@ -91,6 +91,8 @@ node server.mjs
 **模型名怎么改？** 在「设置 → 模型服务 → 模型列表」里用**搜索框过滤**、勾选（可点「清空已选」）；默认模型用旁边的**下拉框**选择。点 **「拉取模型」** 会调用该服务的 `GET /v1/models`（带你的 Key）拉回实时列表——**不会自动全选**，只保留你已勾选的（没有就选第一个）。百炼这种上百个模型的列表也能用搜索快速定位；列表里没有的模型可以用「手动添加模型」补一个 ID。
 
 > Kimi 的 model ID 换代很快（旧的 `moonshot-v1-8k/32k` 可能已下线；Kimi App 的「v3.1」也不等于 API model ID）。以「拉取模型」或 [platform.moonshot.cn](https://platform.moonshot.cn) 控制台显示为准。Kimi 国内版 `.cn` 与国际版 `.ai` 的 Key 是区域锁定的，Base URL 要和 Key 匹配。
+>
+> **Kimi K 系列（k3 / k3.1 等）只接受 `temperature = 1`**：传其他值会返回 400 `invalid temperature: only 1 is allowed for this model`。应用已自动处理——遇到该错误会用 temperature=1 重试一次，测试与研讨都不用你手动改温度。
 
 ![模型服务设置](docs/settings.png)
 
@@ -245,7 +247,9 @@ AI研讨室/
 - **TokenHub**：国际站 Key「拉取模型」返回 76 个模型，过滤 `discontinued`/`pre-offline` 后剩 54 个在线；`hy4` / `glm-5.4` / `kimi-k3.1-pro` 等推理模型「测试」在 600 tokens 下返回「正常」；
 - **Vault 路径**：非法路径返回 400（目录不存在 / 无 `.obsidian`），合法切换后导出文件夹树自动刷新，`~` 路径正确展开为绝对路径；
 - **推理模型空正文**：40 tokens 时可复现「只思考不回答」，界面给出「调高单条 token 上限」的明确提示；
-- **局域网/手机模式**：`HOST=0.0.0.0` 时监听 `*:8787`，启动打印局域网地址，用局域网 IP 访问 `/api/health` 与首页均返回 200。
+- **局域网/手机模式**：`HOST=0.0.0.0` 时监听 `*:8787`，启动打印局域网地址，用局域网 IP 访问 `/api/health` 与首页均返回 200；
+- **Kimi K 系列温度兼容**：`kimi-k3.1-pro-highspeed` 联通测试由失败（400 invalid temperature）转为自动降级 temperature=1 后返回「正常」；
+- **停止研讨**：连续两轮「开始 → 停止」均即时复位（停止按钮每轮可用、状态显示「已停止研讨」），不再需要刷新页面。
 
 ## ❓ 常见问题
 

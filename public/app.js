@@ -12,6 +12,7 @@ const state = {
   running: false,
   sessionId: null,
   es: null,
+  lastSeq: 0,
   currentRound: 0,
   messages: [],
   conclusion: '',
@@ -861,6 +862,7 @@ function setRunning(running) {
   state.running = running;
   $('#startBtn').classList.toggle('hidden', running);
   $('#stopBtn').classList.toggle('hidden', !running);
+  $('#stopBtn').disabled = false;
   $('#startBtn').disabled = running;
   $('#settingsBtn').disabled = running;
   $('#addGuestBtn').disabled = running;
@@ -919,11 +921,15 @@ async function startDiscussion() {
     });
     state.sessionId = data.sessionId;
     closeEvents();
+    state.lastSeq = 0;
     const es = new EventSource(`/api/sessions/${encodeURIComponent(data.sessionId)}/events`);
     state.es = es;
     es.onmessage = (e) => {
       try {
-        handleEvent(JSON.parse(e.data));
+        const ev = JSON.parse(e.data);
+        if (ev.seq && ev.seq <= state.lastSeq) return; // 重连回放去重
+        state.lastSeq = ev.seq || state.lastSeq;
+        handleEvent(ev);
       } catch (err) {
         console.error('事件解析失败', err);
       }
@@ -945,6 +951,7 @@ async function stopDiscussion() {
     $('#stopBtn').disabled = true;
     $('#stageSub').textContent = '正在停止…';
   } catch (err) {
+    $('#stopBtn').disabled = false;
     toast(err.message, true);
   }
 }
