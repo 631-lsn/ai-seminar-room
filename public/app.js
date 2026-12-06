@@ -546,6 +546,7 @@ async function testProviderCard(node) {
 async function saveSettings() {
   try {
     const providers = $$('.provider-card', $('#providerList')).map(collectProvider);
+    const prevVault = state.config?.vaultRoot || '';
     const data = await api('/api/config', {
       method: 'POST',
       body: JSON.stringify({
@@ -557,9 +558,11 @@ async function saveSettings() {
           temperature: Number($('#temperature').value),
           maxTokens: Number($('#maxTokens').value)
         },
-        lastExportFolder: $('#folderSelect').value || ''
+        lastExportFolder: $('#folderSelect').value || '',
+        vaultRoot: $('#vaultRootInput').value.trim()
       })
     });
+    const vaultChanged = (data.vaultRoot || '') !== prevVault;
     state.config = data;
     state.providers = data.providers || [];
     state.panelists = (data.panelists || state.panelists).map((p) => ({ ...p }));
@@ -567,6 +570,10 @@ async function saveSettings() {
     renderProviders();
     renderGuests();
     renderModerator();
+    if (vaultChanged) {
+      state.lastFolder = '';
+      await loadFolders().catch(() => {});
+    }
     toast('设置已保存');
     closeSettings();
   } catch (err) {
@@ -942,6 +949,7 @@ function newDiscussion() {
 
 function openSettings() {
   renderProviders();
+  $('#vaultRootInput').value = state.config?.vaultRoot || '';
   $('#settingsModal').classList.remove('hidden');
 }
 

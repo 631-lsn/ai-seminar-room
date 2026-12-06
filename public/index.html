@@ -153,6 +153,14 @@
       </div>
       <div class="modal-body">
         <p class="modal-note">API Key 只保存在本机 <code>~/.ai-seminar/config.json</code>（权限 600），不会写进 Vault，也不会回显。</p>
+        <div class="settings-toolbar"><span>Obsidian Vault</span></div>
+        <div class="vault-card">
+          <label class="vault-field">
+            <span>Vault 路径</span>
+            <input id="vaultRootInput" placeholder="自动检测：应用所在 Vault" spellcheck="false" autocomplete="off" />
+          </label>
+          <p class="tiny-note">导出笔记会写进这个 Vault；必须是已存在的目录且包含 <code>.obsidian</code>，支持 <code>~</code> 开头的路径。保存后导出文件夹列表自动刷新。</p>
+        </div>
         <div class="settings-toolbar">
           <span>模型服务</span>
           <div class="toolbar-actions">

@@ -15,7 +15,7 @@
 - **两类模型入口**：
   - **API Key**：OpenAI 兼容（DeepSeek / OpenAI / OpenRouter…）、Anthropic、Gemini；
   - **订阅 CLI**：本机已登录的 `claude`、`codex`；未来 Gemini CLI 通过通用 CLI 适配器接入。
-- **Obsidian 联动**：每次导出可选 Vault 内任意文件夹；生成带 frontmatter 的 Markdown；一键用 `obsidian://` 打开。
+- **Obsidian 联动**：每次导出可选 Vault 内任意文件夹；生成带 frontmatter 的 Markdown；一键用 `obsidian://` 打开；**Vault 路径可在设置里修改**（默认自动检测）。
 - **好看的可视化**：深色「圆桌」界面、嘉宾状态灯、轮次时间线、发言卡片、结论高亮卡片；支持窄屏。
 - **安全**：只监听 `127.0.0.1`；API Key 存在 `~/.ai-seminar/config.json`（0600），不进 Vault、不进日志、界面只显示掩码。
 - **零依赖**：只用 Node 内置模块，不需要 `npm install`。
@@ -166,6 +166,15 @@ models:
 - 导出成功后可直接点「在 Obsidian 中打开」；
 - 服务端只允许写入当前 Vault 根目录内，拒绝 `../` 越界。
 
+### Vault 路径（可配置）
+
+导出目标 Vault 的根目录就是「Vault 路径」，存在 `~/.ai-seminar/config.json` 的 `vaultRoot` 字段：
+
+- **自动检测**：如果 `AI研讨室/` 的上一级目录包含 `.obsidian`，就自动把这个目录当作 Vault 根目录；否则退回应用自身目录。所以别人把 `AI研讨室/` 放进自己的 Vault 后，看到的是**他自己**的 Vault 文件夹树，不会带上你的路径。
+- **手动修改**：设置 → **Obsidian Vault** → 「Vault 路径」，填目录（支持 `~` 开头的路径），点「保存设置」。
+- **校验规则**：目录必须已存在，且里面要有 `.obsidian` 文件夹；不满足会直接报错，不会写入配置。
+- 保存成功后，左侧「导出到 Vault」的文件夹列表会**自动刷新**为新 Vault 的目录树；导出时也按新 Vault 做越界检查。
+
 ## ⚙️ 配置与数据
 
 | 位置 | 内容 |
@@ -176,7 +185,7 @@ models:
 | Vault 内 `AI研讨室/` | 应用代码与前端 |
 | 你选择的 Vault 文件夹 | 导出的 Markdown 笔记 |
 
-`config.example.json` 是不含 Key 的配置样例；应用首次启动会自动生成真实配置。可以修改 `vaultRoot` 指向别的 Vault。
+`config.example.json` 是不含 Key 的配置样例；应用首次启动会自动生成真实配置。`vaultRoot`（导出目标 Vault）推荐在**设置 → Obsidian Vault → Vault 路径**里修改（带校验与自动刷新），也可以直接编辑配置文件。
 
 ## 🧱 目录结构
 

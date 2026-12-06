@@ -10,6 +10,7 @@ import {
   maskConfig,
   getProvider,
   getVaultRoot,
+  normalizeVaultRoot,
   ensureRuntimeDirs,
   SESSIONS_DIR,
   VERSION
@@ -192,7 +193,14 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && pathname === '/api/config') {
       const body = await readBody(req);
-      cfg = updateConfig(cfg, body);
+      try {
+        if (typeof body.vaultRoot === 'string' && body.vaultRoot.trim()) {
+          body.vaultRoot = normalizeVaultRoot(body.vaultRoot);
+        }
+        cfg = updateConfig(cfg, body);
+      } catch (err) {
+        return sendError(res, 400, err?.message || String(err));
+      }
       return sendJson(res, 200, { ok: true, ...maskConfig(cfg) });
     }
 
