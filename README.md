@@ -1,0 +1,189 @@
+# AI 研讨室 · AI Seminar Room
+
+> 让多个模型围坐一桌，围绕你的问题分轮讨论，最后把结论整理成 Markdown 写进 Obsidian。
+
+![AI 研讨室](docs/discussion.png)
+
+一个**本地运行、零依赖**的多模型研讨应用：Node.js 单进程 + 原生前端。不用安装 npm 包，不用把 API Key 写进 Vault；订阅制的 Claude Code / Codex 也能通过本机 CLI 直接入席。
+
+---
+
+## ✨ 功能
+
+- **多模型圆桌**：自定义嘉宾数量、名字、角色、颜色；默认 3 位嘉宾 + 主持人、3 轮研讨。
+- **真正分轮讨论**：第 1 轮独立观点（互不影响）→ 后续轮次交叉回应 → 主持人归纳共识、分歧、结论与建议。
+- **两类模型入口**：
+  - **API Key**：OpenAI 兼容（DeepSeek / OpenAI / OpenRouter…）、Anthropic、Gemini；
+  - **订阅 CLI**：本机已登录的 `claude`、`codex`；未来 Gemini CLI 通过通用 CLI 适配器接入。
+- **Obsidian 联动**：每次导出可选 Vault 内任意文件夹；生成带 frontmatter 的 Markdown；一键用 `obsidian://` 打开。
+- **好看的可视化**：深色「圆桌」界面、嘉宾状态灯、轮次时间线、发言卡片、结论高亮卡片；支持窄屏。
+- **安全**：只监听 `127.0.0.1`；API Key 存在 `~/.ai-seminar/config.json`（0600），不进 Vault、不进日志、界面只显示掩码。
+- **零依赖**：只用 Node 内置模块，不需要 `npm install`。
+
+## 🚀 快速开始
+
+要求：macOS / Windows / Linux，Node.js **20+**（开发用 Node 26）。
+
+```bash
+cd AI研讨室
+node server.mjs
+```
+
+或 macOS 直接双击 **`start.command`**（首次可能需要右键 → 打开）。
+
+浏览器会自动打开 `http://127.0.0.1:8787`。首次打开可以用默认的 **Demo 阵容**直接跑一场，不需要任何 Key。
+
+### 第一次建议
+
+1. 在左侧写一个议题，点「开始研讨」——先用 Demo 看完整流程；
+2. 点右上角「设置」→ 给 DeepSeek / Claude Code 等配置真实模型；
+3. 在左侧嘉宾卡片里把服务从「Demo」换成真实模型；
+4. 跑完后在右下结论卡片点「导出到 Obsidian」，选择目标文件夹。
+
+## 🧠 接入模型
+
+### OpenAI 兼容 API
+
+在「设置 → 模型服务」里选择对应服务，填 Base URL、API Key、模型名：
+
+| 服务 | Base URL 示例 | 模型示例 |
+|------|---------------|----------|
+| DeepSeek | `https://api.deepseek.com/v1` | `deepseek-chat`、`deepseek-reasoner` |
+| OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini`、`gpt-4o` |
+| OpenRouter | `https://openrouter.ai/api/v1` | `openai/gpt-4o-mini` 等 |
+| 任意兼容服务 | 你的 `/v1` 地址 | 你的模型名 |
+
+保存后可以把任意嘉宾的服务切换成它。
+
+![模型服务设置](docs/settings.png)
+
+### Claude Code / Codex（订阅制，无需 API Key）
+
+应用通过本机 CLI 调用，使用你已经登录的订阅：
+
+- **Claude Code**：确保终端里 `claude` 可用并已登录；预设命令为
+  `claude -p --permission-mode plan "{prompt}"`。
+- **Codex**：确保 `codex` 可用并已登录；预设命令为
+  `codex exec --skip-git-repo-check --sandbox read-only -o {lastMessageFile} -`（prompt 走 stdin）。
+  如果报 `refresh token` 失效，先在终端执行 `codex login` 重新登录。
+- **Gemini CLI（预留）**：当前预设为 `gemini -p "{prompt}"`；安装并登录 Gemini CLI 后在设置里启用即可。
+
+CLI 在 `~/.ai-seminar/workdir` 这个中性目录运行，不会加载 Vault 的 `CLAUDE.md`/hooks；命令参数可在设置里编辑。**自定义 CLI 命令具有本机执行能力，只添加你信任的命令。**
+
+### API Key 存储
+
+- 位置：`~/.ai-seminar/config.json`，文件权限 `600`；
+- Vault 内**不保存任何 Key**；
+- 设置界面只显示「已配置 ••••后四位」，保存时留空表示保持原 Key 不变。
+
+## 🗣️ 研讨协议
+
+1. **第 1 轮 · 独立观点**：所有嘉宾并行回答，彼此看不到，避免从众。
+2. **第 2..R 轮 · 交叉回应**：每轮把上一轮记录给所有嘉宾，要求指出同意/分歧、修正立场、不要重复。
+3. **主持人总结**：读取完整记录，输出 `共识 / 主要分歧 / 最终结论 / 可执行建议 / 不确定性`，显示为高亮结论卡片。
+
+- 轮数 1–5、温度、单条 token 上限可在左侧调；
+- 单个嘉宾调用失败会显示错误卡片，不影响其他人；
+- 「停止」会中断正在进行的 API 请求并 kill CLI 子进程；
+- 上下文超长时自动截断较早记录。
+
+## 📁 导出到 Obsidian
+
+- 左侧「导出到 Vault」选择任意文件夹（含根目录），记住上次选择；
+- 导出文件名：`AI研讨-YYYYMMDD-HHmm-<议题>.md`；
+- 结构：
+
+```markdown
+---
+title: "AI 研讨：<议题>"
+date: 2026-…
+tags:
+  - AI研讨
+rounds: 3
+models:
+  - "DeepSeek / deepseek-chat"
+---
+
+# AI 研讨室：<议题>
+
+## 议题
+## 上下文
+## 最终结论
+## 讨论记录
+### 第 1 轮 · 独立观点
+#### 分析师（DeepSeek · deepseek-chat）
+…
+## 元数据
+```
+
+- 导出成功后可直接点「在 Obsidian 中打开」；
+- 服务端只允许写入当前 Vault 根目录内，拒绝 `../` 越界。
+
+## ⚙️ 配置与数据
+
+| 位置 | 内容 |
+|------|------|
+| `~/.ai-seminar/config.json` | API Key、模型服务、嘉宾、默认参数（0600） |
+| `~/.ai-seminar/sessions/` | 每次研讨的完整 JSON 记录 |
+| `~/.ai-seminar/workdir/` | CLI 中性工作目录 |
+| Vault 内 `AI研讨室/` | 应用代码与前端 |
+| 你选择的 Vault 文件夹 | 导出的 Markdown 笔记 |
+
+`config.example.json` 是不含 Key 的配置样例；应用首次启动会自动生成真实配置。可以修改 `vaultRoot` 指向别的 Vault。
+
+## 🧱 目录结构
+
+```
+AI研讨室/
+├─ server.mjs            HTTP / SSE / 静态文件 / 启动
+├─ lib/
+│  ├─ config.mjs         配置与密钥（掩码）
+│  ├─ cli.mjs            CLI 子进程、并发限制、输出清洗
+│  ├─ providers.mjs      OpenAI / Anthropic / Gemini / CLI / Demo
+│  ├─ engine.mjs         多轮研讨协议
+│  └─ export.mjs         Vault 目录与 Markdown 导出
+├─ public/
+│  ├─ index.html         单页 UI
+│  ├─ style.css          深色圆桌主题
+│  └─ app.js             SSE、设置、Markdown 渲染
+├─ start.command         macOS 双击启动
+├─ config.example.json
+└─ README.md
+```
+
+技术栈：Node.js 原生 `http/fs/child_process` + 浏览器原生 JS/CSS；无构建步骤、无 npm 依赖。
+
+## 🧪 已验证
+
+- Demo 阵容 3 嘉宾 × 3 轮 + 主持人：正常完成，结论正确；
+- 导出到 `AI研讨室/研讨结果/`：Markdown frontmatter、轮次、结论、元数据完整；
+- Claude Code CLI 测试：返回「正常」（约 3.5 秒）；
+- Codex CLI 预设可调用，但如果本机 token 过期会提示重新 `codex login`；
+- 设置面板、文件夹选择、`obsidian://` 链接均已验证。
+
+## ❓ 常见问题
+
+**端口被占用？** 服务会自动尝试 8788、8789…；也可以 `PORT=9000 node server.mjs`。
+
+**Codex 报 refresh token 失效？** 终端执行 `codex login` 重新登录，再点「测试连接」。
+
+**CLI 返回很奇怪/带日志？** 在设置里编辑该服务的命令参数；Codex 预设使用 `-o` 把最终消息写入临时文件，Claude 用 `-p` 纯文本输出。仍可查看错误卡片里的原始信息。
+
+**数学公式没在网页里渲染？** 网页通过 CDN 加载 MathJax；离线时公式保留为 LaTeX 原文，导出到 Obsidian 后由 Obsidian 渲染。
+
+**双击 start.command 没反应？** 在终端执行 `chmod +x start.command`，或右键 → 打开（macOS Gatekeeper）。
+
+**Key 会不会泄露？** 服务只绑定 `127.0.0.1`；Key 只存在库外配置文件，前端只拿掩码；不要把 `~/.ai-seminar/` 提交到任何仓库。
+
+## 🗺️ Roadmap
+
+- Token 流式输出（当前为状态 + 完成呈现）
+- 会话历史列表、成本统计
+- Obsidian 插件壳（侧边栏入口）
+- Gemini CLI 真机适配与更多 CLI preset
+
+## 📄 License
+
+MIT © 2026 刘珊妮
+
+GitHub: <https://github.com/631-lsn/ai-seminar-room>

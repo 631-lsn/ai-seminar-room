@@ -1,0 +1,98 @@
+{
+  "vaultRoot": "/path/to/your/ObsidianVault",
+  "port": 8787,
+  "lastExportFolder": "AI研讨室/研讨结果",
+  "providers": [
+    {
+      "id": "deepseek",
+      "type": "openai",
+      "label": "DeepSeek",
+      "baseUrl": "https://api.deepseek.com/v1",
+      "apiKey": "",
+      "models": ["deepseek-chat", "deepseek-reasoner"],
+      "defaultModel": "deepseek-chat",
+      "enabled": true
+    },
+    {
+      "id": "claude-cli",
+      "type": "cli",
+      "label": "Claude Code（订阅）",
+      "preset": "claude",
+      "command": ["claude", "-p", "--permission-mode", "plan", "{prompt}"],
+      "stdinPrompt": false,
+      "cwd": "workdir",
+      "timeoutSec": 240,
+      "models": ["default"],
+      "defaultModel": "default",
+      "enabled": true
+    },
+    {
+      "id": "codex-cli",
+      "type": "cli",
+      "label": "Codex（订阅）",
+      "preset": "codex",
+      "command": ["codex", "exec", "--skip-git-repo-check", "--sandbox", "read-only", "-o", "{lastMessageFile}", "-"],
+      "stdinPrompt": true,
+      "cwd": "workdir",
+      "timeoutSec": 300,
+      "models": ["default"],
+      "defaultModel": "default",
+      "enabled": true
+    },
+    {
+      "id": "demo",
+      "type": "demo",
+      "label": "Demo 模型",
+      "baseUrl": "",
+      "apiKey": "",
+      "models": ["demo-fast", "demo-deep"],
+      "defaultModel": "demo-fast",
+      "enabled": true
+    }
+  ],
+  "panelists": [
+    {
+      "id": "p1",
+      "name": "分析师",
+      "providerId": "demo",
+      "model": "demo-fast",
+      "role": "严谨、结构化的分析师",
+      "color": "#5eead4",
+      "enabled": true
+    },
+    {
+      "id": "p2",
+      "name": "批评者",
+      "providerId": "demo",
+      "model": "demo-deep",
+      "role": "善于从反例和风险角度思考的审稿人",
+      "color": "#a78bfa",
+      "enabled": true
+    },
+    {
+      "id": "p3",
+      "name": "工程师",
+      "providerId": "demo",
+      "model": "demo-fast",
+      "role": "工程实现导向的顾问",
+      "color": "#fbbf24",
+      "enabled": true
+    }
+  ],
+  "moderator": {
+    "id": "moderator",
+    "name": "主持人",
+    "providerId": "demo",
+    "model": "demo-deep",
+    "role": "保持中立，归纳共识、分歧和最终结论",
+    "color": "#f472b6",
+    "enabled": true
+  },
+  "defaults": {
+    "rounds": 3,
+    "temperature": 0.7,
+    "maxTokens": 900,
+    "contextLimit": 24000,
+    "language": "中文"
+  }
+}

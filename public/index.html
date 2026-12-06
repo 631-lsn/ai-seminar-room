@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 研讨室</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/style.css" />
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+      svg: { fontCache: 'global' },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">◈</div>
+        <div>
+          <h1>AI 研讨室</h1>
+          <p>多模型圆桌 · 让结论落进 Obsidian</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="status-pill" id="serverStatus"><i></i> 本地运行</span>
+        <button class="ghost" id="settingsBtn">设置</button>
+        <button class="ghost" id="newBtn">新研讨</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <section class="panel">
+          <div class="panel-title">
+            <span>议题</span>
+            <span class="hint">今天聊什么？</span>
+          </div>
+          <textarea id="topic" rows="3" placeholder="例如：如何设计一个适合课程复习的 AI 助教？&#10;或者：这个论文方案还有什么漏洞？"></textarea>
+          <details class="context-box">
+            <summary>上下文 / 补充材料（可选）</summary>
+            <textarea id="context" rows="4" placeholder="粘贴背景、约束、你已有的方案，或需要讨论的段落……"></textarea>
+          </details>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">
+            <span>嘉宾</span>
+            <button class="ghost tiny" id="addGuestBtn">＋ 添加</button>
+          </div>
+          <div id="guestList" class="guest-list"></div>
+          <details class="moderator-box">
+            <summary id="moderatorSummary">主持人</summary>
+            <div class="moderator-grid">
+              <label>服务<select id="modProvider"></select></label>
+              <label>模型<input id="modModel" placeholder="default" /></label>
+              <label class="full">角色设定<textarea id="modRole" rows="3"></textarea></label>
+            </div>
+          </details>
+        </section>
+
+        <section class="panel compact">
+          <div class="panel-title"><span>研讨参数</span></div>
+          <div class="range-row">
+            <label>轮数</label>
+            <input id="rounds" type="range" min="1" max="5" value="3" />
+            <span class="range-val" id="roundsVal">3</span>
+          </div>
+          <div class="range-row">
+            <label>温度</label>
+            <input id="temperature" type="range" min="0" max="1.5" step="0.1" value="0.7" />
+            <span class="range-val" id="tempVal">0.7</span>
+          </div>
+          <div class="field-row">
+            <label>单条上限 tokens</label>
+            <input id="maxTokens" type="number" min="100" max="4000" step="50" value="900" />
+          </div>
+        </section>
+
+        <section class="panel compact">
+          <div class="panel-title">
+            <span>导出到 Vault</span>
+            <button class="icon-btn" id="refreshFoldersBtn" title="刷新文件夹">↻</button>
+          </div>
+          <select id="folderSelect"></select>
+          <p class="tiny-note">导出为 Markdown，可直接在 Obsidian 打开。</p>
+        </section>
+
+        <div class="start-row">
+          <button class="primary big" id="startBtn">开始研讨</button>
+          <button class="danger big hidden" id="stopBtn">停止</button>
+        </div>
+      </aside>
+
+      <section class="stage">
+        <div class="stage-head">
+          <div>
+            <h2>圆桌</h2>
+            <p id="stageSub">配置嘉宾后，开始一场多模型研讨</p>
+          </div>
+          <div class="round-pill hidden" id="roundPill"></div>
+        </div>
+
+        <div class="table" id="table">
+          <div class="empty-seat">
+            <div class="empty-icon">◎</div>
+            <p>还没有嘉宾入席</p>
+            <span>在左侧添加嘉宾，或先用默认的 Demo 阵容试跑一场。</span>
+          </div>
+        </div>
+
+        <div class="timeline" id="timeline">
+          <div class="empty-timeline">
+            <div class="empty-icon">⌁</div>
+            <p>讨论记录会出现在这里</p>
+            <span>每个嘉宾的发言、轮次和最终结论都会完整保留。</span>
+          </div>
+        </div>
+
+        <div class="conclusion hidden" id="conclusion">
+          <div class="conclusion-glow"></div>
+          <div class="conclusion-head">
+            <div>
+              <span class="eyebrow">FINAL STATEMENT</span>
+              <h3>主持人结论</h3>
+            </div>
+            <div class="conclusion-actions">
+              <button class="ghost tiny" id="copyConclusionBtn">复制</button>
+              <button class="primary tiny" id="exportBtn">导出到 Obsidian</button>
+            </div>
+          </div>
+          <div class="conclusion-body md" id="conclusionBody"></div>
+          <div class="export-result hidden" id="exportResult"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="settingsModal">
+    <div class="modal-backdrop" data-close="settings"></div>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">SETTINGS</span>
+          <h2>模型服务与嘉宾</h2>
+        </div>
+        <button class="icon-btn" id="closeSettingsBtn">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">API Key 只保存在本机 <code>~/.ai-seminar/config.json</code>（权限 600），不会写进 Vault，也不会回显。</p>
+        <div class="settings-toolbar">
+          <span>模型服务</span>
+          <div class="toolbar-actions">
+            <button class="ghost tiny" data-add-provider="openai">＋ OpenAI 兼容</button>
+            <button class="ghost tiny" data-add-provider="anthropic">＋ Anthropic</button>
+            <button class="ghost tiny" data-add-provider="gemini">＋ Gemini</button>
+            <button class="ghost tiny" data-add-provider="cli">＋ CLI</button>
+            <button class="ghost tiny" data-add-provider="demo">＋ Demo</button>
+          </div>
+        </div>
+        <div id="providerList" class="provider-list"></div>
+        <div class="modal-actions">
+          <span class="save-hint" id="saveHint"></span>
+          <button class="primary" id="saveSettingsBtn">保存设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <template id="guestCardTemplate">
+    <div class="guest-card">
+      <div class="guest-head">
+        <span class="avatar"></span>
+        <input class="g-name" maxlength="20" />
+        <button class="icon-btn g-remove" title="移除">×</button>
+      </div>
+      <div class="guest-grid">
+        <label>服务<select class="g-provider"></select></label>
+        <label>模型<input class="g-model" placeholder="default" /></label>
+      </div>
+      <details class="guest-role">
+        <summary>角色设定</summary>
+        <textarea class="g-role" rows="3" placeholder="例如：你是一位严谨的分析师……"></textarea>
+      </details>
+      <div class="guest-foot">
+        <label class="switch"><input type="checkbox" class="g-enabled" checked /> 启用</label>
+        <input type="color" class="g-color" title="颜色" />
+      </div>
+    </div>
+  </template>
+
+  <template id="providerCardTemplate">
+    <div class="provider-card">
+      <div class="provider-head">
+        <span class="type-badge"></span>
+        <input class="p-label" maxlength="30" />
+        <label class="switch"><input type="checkbox" class="p-enabled" /> 启用</label>
+      </div>
+      <div class="provider-grid">
+        <label class="p-base-wrap">Base URL<input class="p-base" placeholder="https://…" /></label>
+        <label class="p-key-wrap">API Key<input class="p-key" type="password" autocomplete="off" placeholder="留空保持不变" /></label>
+        <label>模型（逗号分隔）<input class="p-models" placeholder="model-a, model-b" /></label>
+        <label>默认模型<input class="p-default" placeholder="model-a" /></label>
+      </div>
+      <details class="provider-advanced">
+        <summary>高级 / CLI 命令</summary>
+        <div class="provider-grid">
+          <label class="full">命令参数（JSON 数组）<textarea class="p-command" rows="3" placeholder='["claude","-p","{prompt}"]'></textarea></label>
+          <label>超时（秒）<input class="p-timeout" type="number" min="10" max="900" /></label>
+          <label class="switch p-stdin"><input type="checkbox" class="p-stdin-input" /> prompt 走 stdin</label>
+          <label class="full">工作目录<input class="p-cwd" placeholder="workdir" /></label>
+        </div>
+      </details>
+      <div class="provider-actions">
+        <button class="ghost tiny p-test">测试连接</button>
+        <button class="ghost tiny p-clear">清除 Key</button>
+        <span class="test-result"></span>
+      </div>
+    </div>
+  </template>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
