@@ -180,6 +180,23 @@ function defaultModelFor(providerId) {
   return p?.defaultModel || p?.models?.[0] || 'default';
 }
 
+let rosterSaveTimer = null;
+function scheduleRosterSave() {
+  if (!state.config) return;
+  clearTimeout(rosterSaveTimer);
+  rosterSaveTimer = setTimeout(async () => {
+    try {
+      const data = await api('/api/config', {
+        method: 'POST',
+        body: JSON.stringify({ panelists: state.panelists, moderator: state.moderator })
+      });
+      state.config = { ...state.config, ...data };
+    } catch (err) {
+      toast(`嘉宾配置自动保存失败：${err.message}`, true);
+    }
+  }, 500);
+}
+
 function modelOptions(providerId, selected) {
   const p = state.providers.find((x) => x.id === providerId);
   const list = [...new Set([...(p?.models || []), p?.defaultModel].filter(Boolean))];
@@ -220,23 +237,36 @@ function renderGuests() {
     $('.g-name', node).addEventListener('input', (e) => {
       p.name = e.target.value;
       $('.avatar', node).textContent = initials(p.name);
+      scheduleRosterSave();
     });
     $('.g-provider', node).addEventListener('change', (e) => {
       p.providerId = e.target.value;
       p.model = defaultModelFor(p.providerId);
       modelSel.innerHTML = modelOptions(p.providerId, p.model);
       modelSel.value = p.model;
+      scheduleRosterSave();
     });
-    modelSel.addEventListener('change', (e) => { p.model = e.target.value; });
-    $('.g-role', node).addEventListener('input', (e) => { p.role = e.target.value; });
-    $('.g-enabled', node).addEventListener('change', (e) => { p.enabled = e.target.checked; });
+    modelSel.addEventListener('change', (e) => {
+      p.model = e.target.value;
+      scheduleRosterSave();
+    });
+    $('.g-role', node).addEventListener('input', (e) => {
+      p.role = e.target.value;
+      scheduleRosterSave();
+    });
+    $('.g-enabled', node).addEventListener('change', (e) => {
+      p.enabled = e.target.checked;
+      scheduleRosterSave();
+    });
     $('.g-color', node).addEventListener('input', (e) => {
       p.color = e.target.value;
       node.style.setProperty('--c', p.color);
+      scheduleRosterSave();
     });
     $('.g-remove', node).addEventListener('click', () => {
       state.panelists = state.panelists.filter((x) => x.id !== p.id);
       renderGuests();
+      scheduleRosterSave();
     });
     list.appendChild(node);
   });
@@ -259,9 +289,16 @@ function bindModerator() {
     state.moderator.model = defaultModelFor(e.target.value);
     $('#modModel').innerHTML = modelOptions(e.target.value, state.moderator.model);
     $('#modModel').value = state.moderator.model;
+    scheduleRosterSave();
   });
-  $('#modModel').addEventListener('change', (e) => { state.moderator.model = e.target.value; });
-  $('#modRole').addEventListener('input', (e) => { state.moderator.role = e.target.value; });
+  $('#modModel').addEventListener('change', (e) => {
+    state.moderator.model = e.target.value;
+    scheduleRosterSave();
+  });
+  $('#modRole').addEventListener('input', (e) => {
+    state.moderator.role = e.target.value;
+    scheduleRosterSave();
+  });
 }
 
 function addGuest() {
@@ -277,6 +314,7 @@ function addGuest() {
     enabled: true
   });
   renderGuests();
+  scheduleRosterSave();
 }
 
 /* ---------------- Folders / export ---------------- */
